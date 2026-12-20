@@ -55,9 +55,11 @@ jobs:
           node tests/personal-v990.test.cjs
           node tests/personal-v991.test.cjs
           node tests/training-v992.test.cjs
-          grep -q "APP_VERSION = '9.9.2'" version.js
+          node tests/upgrade-v993.test.cjs
+          grep -q "APP_VERSION = '9.9.3'" version.js
           grep -q "include ':wear'" settings.gradle
           grep -q "include 'watch_bridge.js'" android/app/build.gradle
+          grep -q "include 'upgrade_v993.js'" android/app/build.gradle
 
       - name: Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
@@ -85,19 +87,19 @@ jobs:
         run: |
           set -eu
           mkdir -p release
-          cp android/app/build/outputs/apk/debug/app-debug.apk release/GymTracker-Phone-v9.9.2.apk
-          cp wear/build/outputs/apk/debug/wear-debug.apk release/GymTracker-Watch-v9.9.2.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/GymTracker-Phone-v9.9.3.apk
+          cp wear/build/outputs/apk/debug/wear-debug.apk release/GymTracker-Watch-v9.9.3.apk
           cp GUIDA_V990.md GUIDA_V991.md GUIDA_V992.md GUIDA_GALAXY_WATCH6.md GUIDA_FIRMA.md release/
           SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          "$SIGNER" verify --print-certs release/GymTracker-Phone-v9.9.2.apk > release/phone-signature.txt
-          "$SIGNER" verify --print-certs release/GymTracker-Watch-v9.9.2.apk > release/watch-signature.txt
+          "$SIGNER" verify --print-certs release/GymTracker-Phone-v9.9.3.apk > release/phone-signature.txt
+          "$SIGNER" verify --print-certs release/GymTracker-Watch-v9.9.3.apk > release/watch-signature.txt
           diff <(grep 'certificate SHA-256 digest:' release/phone-signature.txt) <(grep 'certificate SHA-256 digest:' release/watch-signature.txt)
           ls -lh release/
 
       - name: Download Phone and Galaxy Watch APKs
         uses: actions/upload-artifact@v4
         with:
-          name: GymTracker-v9.9.2-GalaxyWatch6
+          name: GymTracker-v9.9.3-GalaxyWatch6
           path: release/
           retention-days: 30
           if-no-files-found: error
